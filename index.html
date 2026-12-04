@@ -33,7 +33,10 @@ window.CARD_CONFIG = {
   frontStyles: ["kraft", "night", "wreath", "snowman", "gingerbread", "reindeer"],
 
   music: true,            // 背景音樂預設開啟（右下角可以開關）
-  lockResult: true,       // 同一台裝置只能刮一次；測試時網址最後加 ?reset 可重來
+  // true：同一台裝置只能刮一次（活動正式開始時建議用 true）
+  // false：完成頁會出現「再玩一次」按鈕，可以一直重玩（老師測試時方便）
+  // 小技巧：不管設定是什麼，連續點大標題「聖誕刮刮樂」5 下，就能清除紀錄重來
+  lockResult: true,
   revealThreshold: 0.5,   // 刮開多少比例後自動全部揭曉（0~1）
 
   wishPrompt: "寫下你的聖誕願望吧！",
@@ -149,6 +152,8 @@ window.CARD_CONFIG = {
   .btn.gold { background: var(--gold); color: #3b2a12; box-shadow: 0 8px 20px rgba(216, 178, 106, .3), inset 0 -3px 0 var(--gold-d); }
   .btn.gold:hover { background: #e2bf7a; }
   .btn.block { width: 100%; margin-top: 18px; }
+  .btn.ghost { background: transparent; color: var(--gold-d); box-shadow: inset 0 0 0 1.5px var(--gold); margin-top: 10px; }
+  .btn.ghost:hover { background: rgba(216, 178, 106, .12); }
   .btn:disabled { opacity: .38; pointer-events: none; }
 
   /* ---------- 翻牌刮刮卡 ---------- */
@@ -371,6 +376,7 @@ window.CARD_CONFIG = {
       <p class="closing" id="closing"></p>
       <div class="redeem" id="redeem"></div>
       <button class="btn block gold" id="btn-save">下載我的聖誕卡</button>
+      <button class="btn block ghost hidden" id="btn-replay">再玩一次</button>
     </div>
   </section>
 </main>
@@ -926,6 +932,17 @@ window.ART = {
     $("f-from").textContent = `—— ${state.name}`;
     show("s-final");
   }
+
+  /* ---------- 重新開始 ---------- */
+  const restart = () => { localStorage.removeItem(KEY); location.href = location.pathname; };
+  if (!C.lockResult) $("btn-replay").classList.remove("hidden");
+  $("btn-replay").onclick = restart;
+  // 老師用：連點大標題 5 下清除紀錄
+  let taps = 0, tapTimer;
+  $("title").addEventListener("click", () => {
+    taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500);
+    if (taps >= 5) { taps = 0; if (confirm("要清除紀錄、重新開始嗎？（老師測試用）")) restart(); }
+  });
 
   /* ---------- 下載聖誕卡 ---------- */
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
