@@ -229,25 +229,27 @@ window.CARD_CONFIG = {
   .btn.xmas-red:hover { background: #ea2c2f; }
 
   /* ---------- 完成：聖誕卡（參考老師的海報） ---------- */
-  .xcard { --xr: #ca2026; --xp: #f3b9cb; --xg: #cfa56c; --xd: #06341a; background: var(--xr); border-radius: 6px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
-  .xc-tiles { display: block; width: 100%; height: auto; }
-  .xc-body { padding: 22px 20px 20px; text-align: center; color: #fff; }
+  .xcard { --xr: #ca2026; --xp: #f3b9cb; --xg: #cfa56c; --xd: #06341a; position: relative; background: var(--paper); border-radius: 6px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+  .xc-tiles { aspect-ratio: 1080 / 364; overflow: hidden; }
+  .xc-tiles img { display: block; width: 100%; height: auto; }
+  .xc-body { position: relative; padding: 24px 20px 22px; text-align: center; color: var(--xd); }
+  .xc-body::before { content: ""; position: absolute; inset: 0 8px 8px; border: 1px solid rgba(207, 165, 108, .5); border-top: 0; pointer-events: none; }
   .xc-word { display: flex; align-items: center; justify-content: center; gap: 12px; }
   .xc-word img { width: 68%; height: auto; }
-  .xc-word svg { width: 22px; height: 22px; fill: #fff; flex: none; }
+  .xc-word svg { width: 22px; height: 22px; fill: var(--xg); flex: none; }
   .xc-gift { margin-top: 16px; }
-  .xc-gift small { display: block; font-size: 12px; letter-spacing: .25em; color: var(--xp); }
+  .xc-gift small { display: block; font-size: 12px; letter-spacing: .25em; color: var(--gold-d); }
   .xc-gift-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
   .xc-gift-row span { font-size: 30px; }
-  .xc-gift-row b { font-size: 22px; font-weight: 900; letter-spacing: .05em; line-height: 1.35; }
-  .xc-wish { margin-top: 16px; background: #fff; color: var(--xd); text-align: left; padding: 14px 16px 12px; }
+  .xc-gift-row b { font-size: 22px; font-weight: 900; letter-spacing: .05em; line-height: 1.35; color: var(--xr); }
+  .xc-wish { margin-top: 16px; background: #fff; color: var(--xd); text-align: left; padding: 14px 16px 12px; border: 1px solid #efe1cc; border-radius: 4px; }
   .xc-label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--xr); }
   .xc-wish .wish-text { min-height: 120px; font-family: var(--serif); font-size: 17px; line-height: 40px; white-space: pre-wrap; word-break: break-word; background: repeating-linear-gradient(transparent 0 39px, #f6d6e0 39px 40px); }
   .xc-wish .sign { text-align: right; margin-top: 8px; font-family: var(--serif); }
-  .xc-closing { margin: 16px 0 0; font-family: var(--serif); font-weight: 700; font-size: 15px; color: #fff; }
+  .xc-closing { margin: 16px 0 0; font-family: var(--serif); font-weight: 700; font-size: 15px; color: var(--xr); }
   .xc-foot { margin: 16px 0 0; color: var(--xd); font-weight: 800; font-size: 15px; letter-spacing: .18em; }
   .xc-foot i { font-style: normal; color: var(--xg); margin: 0 .5em; }
-  .xc-note { margin: 6px 0 0; color: var(--xd); font-size: 12.5px; line-height: 1.6; }
+  .xc-note { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
   .final-actions { margin-top: 6px; }
 
   /* ---------- 圖片預覽 ---------- */
@@ -363,7 +365,7 @@ window.CARD_CONFIG = {
   <!-- 完成：聖誕卡 -->
   <section class="screen" id="s-final">
     <div class="xcard">
-      <img class="xc-tiles" id="art-tiles" alt="">
+      <div class="xc-tiles"><img id="art-tiles" alt=""></div>
       <div class="xc-body">
         <div class="xc-word">
           <svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0 -10Q0 0 7 0Q0 0 0 10Q0 0 -7 0Q0 0 0 -10Z"/></svg>
@@ -453,12 +455,25 @@ window.ART = {
   $("f-org").textContent = C.organizer;
   $("f-title").textContent = C.title;
   $("back-foot").textContent = `${C.organizer} · ${C.title}`;
+  // 把白色的 CHRISTMAS! 字樣染成紅色
+  function tint(src, color) {
+    return new Promise(res => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+        const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+        g.globalCompositeOperation = "source-in"; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+        res(c.toDataURL("image/png"));
+      };
+      im.src = src;
+    });
+  }
   if (window.ART) {
     $("mosaic").innerHTML = ["reindeer", "star", "snowman", "tree", "candy", "snowflake"].map(k => `<img src="${ART[k]}" alt="">`).join("");
     $("art-xtree").src = ART.xtree;
     $("art-letter").src = ART.letter;
     $("art-tiles").src = ART.tiles;
-    $("art-word").src = ART.word;
+    tint(ART.word, "#ca2026").then(u => { ART.wordRed = u; $("art-word").src = u; });
   }
 
   /* =====================================================
@@ -975,16 +990,16 @@ window.ART = {
   }
   async function renderCard() {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const RED = "#ca2026", PINK = "#f3b9cb", GOLD = "#cfa56c", DARK = "#06341a";
+    const RED = "#ca2026", GOLD = "#cfa56c", GOLD_D = "#a47b35", DARK = "#06341a", CREAM = "#fbf6ec";
     const W = 1080, cv = document.createElement("canvas"), x = cv.getContext("2d");
     const serif = (s, w = 700) => `${w} ${s}px "Noto Serif TC","Songti TC","PMingLiU",serif`;
     const sans = (s, w = 400) => `${w} ${s}px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
     const spaced = v => { if ("letterSpacing" in x) x.letterSpacing = v; };
-    const [tiles, word] = await Promise.all([loadImg(ART.tiles), loadImg(ART.word)]);
+    const [tiles, word] = await Promise.all([loadImg(ART.tiles), loadImg(ART.wordRed || ART.word)]);
 
     // 先量版面
     cv.width = W;
-    const th = Math.round(W * tiles.height / tiles.width);
+    const srcRowH = tiles.height / 2, th = Math.round(W * srcRowH / tiles.width);
     const ww = 660, wh = Math.round(ww * word.height / word.width);
     x.font = sans(54, 900);
     const giftLines = wrapText(x, `${state.gift.emoji} ${state.gift.name}`, 880).slice(0, 2);
@@ -997,8 +1012,10 @@ window.ART = {
     cv.height = noteY + 70;
 
     // 底色與圖塊
-    x.fillStyle = RED; x.fillRect(0, 0, W, cv.height);
-    x.drawImage(tiles, 0, 0, W, th);
+    x.fillStyle = CREAM; x.fillRect(0, 0, W, cv.height);
+    x.drawImage(tiles, 0, 0, tiles.width, srcRowH, 0, 0, W, th);
+    x.strokeStyle = "rgba(207,165,108,.55)"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(24, th); x.lineTo(24, cv.height - 24); x.lineTo(W - 24, cv.height - 24); x.lineTo(W - 24, th); x.stroke();
 
     // CHRISTMAS! 與兩側星星
     x.drawImage(word, (W - ww) / 2, wordTop, ww, wh);
@@ -1007,16 +1024,17 @@ window.ART = {
       x.quadraticCurveTo(cx, cy, cx + r * .7, cy); x.quadraticCurveTo(cx, cy, cx, cy + r);
       x.quadraticCurveTo(cx, cy, cx - r * .7, cy); x.quadraticCurveTo(cx, cy, cx, cy - r); x.fill();
     };
-    x.fillStyle = "#fff"; star(W / 2 - ww / 2 - 70, wordTop + wh / 2, 46); star(W / 2 + ww / 2 + 70, wordTop + wh / 2, 46);
+    x.fillStyle = GOLD; star(W / 2 - ww / 2 - 70, wordTop + wh / 2, 46); star(W / 2 + ww / 2 + 70, wordTop + wh / 2, 46);
 
     // 禮物
     x.textAlign = "center"; x.textBaseline = "alphabetic";
-    x.fillStyle = PINK; x.font = sans(28, 500); spaced("8px"); x.fillText("我抽到的禮物", W / 2 + 4, labelY); spaced("0px");
-    x.fillStyle = "#fff"; x.font = sans(54, 900);
+    x.fillStyle = GOLD_D; x.font = sans(28, 500); spaced("8px"); x.fillText("我抽到的禮物", W / 2 + 4, labelY); spaced("0px");
+    x.fillStyle = RED; x.font = sans(54, 900);
     giftLines.forEach((l, i) => x.fillText(l, W / 2, giftY + i * 66));
 
     // 願望白卡
     x.fillStyle = "#fff"; x.fillRect(90, boxTop, W - 180, boxH);
+    x.strokeStyle = "#efe1cc"; x.lineWidth = 2; x.strokeRect(90, boxTop, W - 180, boxH);
     x.textAlign = "left"; x.fillStyle = RED; x.font = sans(24, 800); spaced("4px");
     x.fillText("MY CHRISTMAS WISH ✦ 我的聖誕願望", 130, boxTop + 58); spaced("0px");
     x.font = serif(38, 500);
@@ -1029,14 +1047,14 @@ window.ART = {
     x.fillText(`—— ${state.name}`, W - 130, boxTop + boxH - 34);
 
     // 祝福與頁尾
-    x.textAlign = "center"; x.fillStyle = "#fff"; x.font = serif(34, 700);
+    x.textAlign = "center"; x.fillStyle = RED; x.font = serif(34, 700);
     x.fillText(C.closingMessage, W / 2, closeY, W - 160);
     x.font = sans(34, 800); spaced("8px");
     const a = C.organizer, b = C.title, gap = 90;
     const wa = x.measureText(a).width, wb = x.measureText(b).width, sx = W / 2 - (wa + gap + wb) / 2;
     x.textAlign = "left"; x.fillStyle = DARK; x.fillText(a, sx, footY); x.fillText(b, sx + wa + gap, footY);
     spaced("0px"); x.fillStyle = GOLD; x.textAlign = "center"; x.font = sans(34, 800); x.fillText("★", sx + wa + gap / 2, footY);
-    x.fillStyle = DARK; x.font = sans(26, 500); x.fillText(C.redeemNote, W / 2, noteY, W - 160);
+    x.fillStyle = "#857664"; x.font = sans(26, 500); x.fillText(C.redeemNote, W / 2, noteY, W - 160);
     return cv.toDataURL("image/png");
   }
 
